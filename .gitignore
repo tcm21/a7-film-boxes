@@ -1,0 +1,14 @@
+# build output
+out/
+__pycache__/
+
+# files from Sony's firmware, put there by setup.sh
+firmware/
+*.exe
+
+# never commit built apps or generated headers (they contain Sony code), or signing keys
+*.apk
+native/payload.h
+native/expect.h
+*.keystore
+grain/native/expect_note.h

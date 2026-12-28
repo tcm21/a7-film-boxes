@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How A7 Film Boxes works</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9ebed,#15181b);--card:light-dark(#fbfbfb,#1e2226);--ink:light-dark(#16191c,#eceef0);--mute:light-dark(#555d64,#a3abb2);--line:light-dark(#cbd0d4,#383e44);--hot:light-dark(#d9540b,#ef6c23);--hotbg:light-dark(#fdeadd,#3b2416);--off:light-dark(#8a9299,#7d868d)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif}
+main{max-width:1080px;margin:auto;padding:40px 20px 72px}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.04;letter-spacing:-.03em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:27px;line-height:1.15;letter-spacing:-.02em;margin:68px 0 8px;text-wrap:balance}
+h3{font-size:17px;margin:0}
+p{margin:0 0 14px;max-width:68ch}
+.lead{font-size:19px}.mute,small{color:var(--mute)}small{font-size:13.5px;line-height:1.45;display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 14px;cursor:pointer;min-height:40px}
+button:hover:not(:disabled){border-color:var(--ink)}button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--hot);margin:0;flex:none}
+input[type=range]{width:100%;accent-color:var(--hot);margin:8px 0}
+[hidden]{display:none!important}label.ck{display:flex;gap:9px;align-items:center;cursor:pointer;min-height:32px}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;margin-top:26px;align-items:start}
+.view{position:relative;line-height:0;border-radius:6px;overflow:hidden;touch-action:pan-y;cursor:ew-resize}
+canvas{width:100%;height:auto;display:block}
+.tag{position:absolute;bottom:10px;background:#000b;color:#fff;font-size:13px;line-height:1;padding:7px 9px;border-radius:3px}
+.bar{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none}
+.box{display:grid;grid-template-columns:30px 1fr;gap:4px 10px;align-items:center;padding:9px 10px;border:1px solid var(--line);background:var(--card);border-radius:4px;margin-bottom:7px;cursor:pointer}
+.box.on{border-color:var(--hot);box-shadow:inset 5px 0 0 var(--hot)}
+.box .n{padding:0;min-height:36px;border:0;background:none;font-weight:700;font-size:20px;color:inherit}
+.box select{width:100%;min-height:36px;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:3px 6px}
+.sw{grid-column:2;display:flex;height:9px;gap:2px}.sw i{flex:1}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 0}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:20px;align-items:start}.peek{position:sticky;top:12px;grid-column:2;grid-row:1;border-radius:6px;overflow:hidden;z-index:2}.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;grid-column:1;grid-row:1}#curve svg{touch-action:pan-y}
+.parts .card.dim .body{opacity:.35}.body{margin-top:10px}.body small{margin-top:10px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--mute);font-size:15px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}th{font-size:14px}
+.mx td,.mx th{text-align:right;padding:6px 8px}.mx td{font-size:17px}
+.greys{display:flex;gap:2px}.greys div{flex:1;min-width:0;text-align:center;font-size:12.5px;line-height:1.4}.greys i{display:block;height:46px;margin-bottom:5px}
+.tip{min-height:21px}
+.nodes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.group{border:1px solid var(--line);border-radius:6px;padding:12px}
+.group>b{display:block;line-height:1.25}.group>small{margin-bottom:10px}
+.node{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:9px 10px;margin-top:8px;font-size:14px;line-height:1.4;transition:background .2s,border-color .2s}
+.node span{display:block;color:var(--mute)}.node.hit{background:var(--hotbg);border-color:var(--hot)}.node.hit span{color:var(--ink)}
+.step{min-height:142px}.step h3{font-size:20px;margin-bottom:6px}.step p{margin:0}
+.pw{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:center}
+.pw .view{cursor:default}#pv{transition:filter .25s}
+.facts{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;margin:0}.facts dt{color:var(--mute)}.facts dd{margin:0;min-height:25px}
+.wide{overflow-x:auto}.wide table{min-width:680px}
+li{margin-bottom:7px;max-width:68ch}ul{padding-left:20px}
+@media(max-width:1020px){.parts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.sim,.pw{grid-template-columns:minmax(0,1fr)}.parts{grid-template-columns:minmax(0,1fr)}.work{grid-template-columns:minmax(0,1fr)}.peek,.parts{grid-column:1;grid-row:auto}.peek{top:0}.peek canvas{height:150px;object-fit:cover;object-position:50% 35%}.nodes{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){svg text{font-size:16px}main{padding:28px 14px 48px}.nodes{grid-template-columns:minmax(0,1fr)}.step{min-height:210px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>How A7 Film Boxes works</h1>
+<p class="lead">Your Sony A7 has six Style Boxes in its Creative Style menu. A7 Film Boxes puts film looks behind them, so you pick a film from the camera's own menu, with no app open.</p>
+<p>It changes the camera's memory while the camera runs, and not its firmware. Try it here: pick a box, change its film, and drag across the picture.</p>
+
+<div class="sim">
+  <div>
+    <div class="view" id="view"><canvas id="cv" width="720" height="450" role="img" aria-label="Sample picture, Sony Standard on the left and the chosen look on the right"></canvas><div class="bar" id="bar"></div><span class="tag" style="left:10px">Standard</span><span class="tag" style="right:10px" id="tag"></span></div>
+    <input type="range" id="split" min="0" max="100" value="35" aria-label="Where Standard ends and the look begins">
+    <div class="row"><button id="pick">Use your own photo</button><button id="scene" hidden>Back to the sample</button><input type="file" id="file" accept="image/*" hidden></div>
+    <small>A simulation with the project's real look tables, not camera output. It takes the picture as Sony's Standard would have made it. Your photo stays in this page.</small>
+  </div>
+  <div id="boxes" role="group" aria-label="The six Style Boxes"></div>
+</div>
+
+<h2>What a look is made of</h2>
+<p>Up to four parts. Switch them off one at a time and watch the picture. The matrix comes before the curve, and toning probably after it. Grain is last.</p>
+<div class="work"><div class="peek"><canvas id="pk" width="320" height="300" role="img" aria-label="Part of the picture with the look"></canvas><span class="tag" id="ptag" style="left:10px"></span></div>
+<div class="parts">
+  <section class="card" id="p0"><div class="head"><h3>1. Colour matrix</h3><label class="ck"><input type="checkbox" checked data-p="0">On</label></div><div class="body"><div id="mx"></div><small id="mxn"></small></div></section>
+  <section class="card" id="p1"><div class="head"><h3>2. Tone curve</h3><label class="ck"><input type="checkbox" checked data-p="1">On</label></div><div class="body"><div id="curve"></div><small class="tip" id="ctip"></small></div></section>
+  <section class="card" id="p2"><div class="head"><h3>3. Split toning</h3><label class="ck"><input type="checkbox" checked data-p="2">On</label></div><div class="body"><div id="ton"></div><small id="tonn"></small><label class="ck" id="exl"><input type="checkbox" id="exag">Exaggerate 6 times, to see it</label></div></section>
+  <section class="card" id="p3"><div class="head"><h3>4. Film grain</h3><label class="ck"><input type="checkbox" checked data-p="3">On</label></div><div class="body"><div id="gr"></div><small id="grn"></small></div></section>
+</div></div>
+<p style="margin-top:16px" class="mute">The box also sets <b id="shp"></b>, one of the camera's ordinary Creative Style settings. It is not simulated here.</p>
+
+<h2>Inside the camera, step by step</h2>
+<p>Choose what happens, then step through it. The parts that change are marked in orange.</p>
+<div class="row" id="tabs" role="group" aria-label="What happens"></div>
+<div class="card step" aria-live="polite"><h3 id="st"></h3><p id="sd"></p></div>
+<div class="row"><button id="prev">Back</button><button id="next" class="go">Next step</button><span class="mute" id="cnt"></span></div>
+<div class="nodes" id="nodes"></div>
+
+<h2>Switching the camera off and on</h2>
+<p>The picture processor forgets the look when the camera goes off. The colour writers stay blocked, so the camera cannot load its own colours either, and photos would come out dark. A small watcher in the menu program puts the look back.</p>
+<div class="card pw">
+  <div class="view"><canvas id="pv" width="360" height="225" role="img" aria-label="What the picture looks like at this moment"></canvas></div>
+  <div>
+    <div class="row" style="margin-top:0"><button id="play" class="go">Switch off and on</button><label class="ck"><input type="checkbox" id="wd" checked>Watcher running</label></div>
+    <input type="range" id="time" min="0" max="7" step="0.05" value="0" aria-label="Time in seconds">
+    <dl class="facts"><dt>Camera</dt><dd id="f0"></dd><dt>Processor</dt><dd id="f1"></dd><dt>Watcher</dt><dd id="f2"></dd></dl>
+  </div>
+</div>
+<small style="margin-top:10px">Times are an example. The dark picture is an illustration, scaled to one real photo taken after off/on without the watcher: average brightness 57 instead of 143.</small>
+
+<h2>What stays and what goes</h2>
+<div class="wide card"><table>
+<tr><th>When you</th><th>Looks and grain in memory</th><th>Box settings</th><th>Then</th></tr>
+<tr><td>Switch off and on</td><td>Stay</td><td>Stay</td><td>Nothing to do</td></tr>
+<tr><td>Take the battery out for a minute</td><td>Gone</td><td>Stay as Install set them</td><td>Open the app, Choose looks, Install. It remembers your choice</td></tr>
+<tr><td>Use Remove looks</td><td>Taken out</td><td>Stay as Install set them</td><td>The old values are in the report on the card</td></tr>
+<tr><td>Change the menu language</td><td>Stay, but the film names go</td><td>Stay</td><td>Install once more for the names</td></tr>
+<tr><td>Update the app</td><td>Grain has to be told the app's new place</td><td>Stay</td><td>Install once more</td></tr>
+</table></div>
+
+<h2>Good to know</h2>
+<ul>
+<li>After Install, no look is on until you pick a box once in Creative Style.</li>
+<li>Grain only goes into JPEGs, as they are saved. Live view, RAW files and photos from Develop a RAW have none.</li>
+<li>A photo with grain takes about 3 to 4 seconds to save.</li>
+<li>It is made for the ILCE-7 on firmware 3.20 only, and has been tried on one camera.</li>
+<li>Of the 25 looks, five have been compared with their intended look in photos: Portra 400, Reggie Portra, Gold 200, Nineties and Teal Orange.</li>
+<li>Whether split toning reaches a developed RAW is not known.</li>
+</ul>
+</main>
+<script>
+const LOOKS=[{"n":"Standard","g":[18,35,52,69,86,103,120,136,151,166,180,194,206,221,234,246,257,268,279,290,302,316,326,337,348,359,370,381,391,400,410,420,439,456,472,485,498,512,525,538,550,561,573,584,595,606,617,628,647,665,682,698,712,727,740,752,764,775,784,793,802,810,818,827,841,855,869,882,893,902,910,918,925,932,939,945,951,955,959,963,974,983,991,998,1005,1011,1018,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1406,-391,9,-42,1356,-290,22,-53,1055],"tone":0,"grain":0,"sharp":0},{"n":"Portra 400","g":[21,39,57,76,95,114,134,151,167,182,195,209,220,235,248,261,273,284,295,306,318,332,341,351,360,369,379,388,398,405,414,423,440,456,472,484,497,509,521,533,544,555,567,577,587,597,607,617,634,650,667,682,696,710,722,733,744,755,764,773,782,789,797,806,821,838,858,878,893,906,916,925,934,940,947,952,958,961,964,968,976,983,990,997,1004,1010,1018,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1222,125,-286,46,1166,-179,-228,309,901],"tone":0,"grain":2,"sharp":-1},{"n":"Reggie Portra","g":[18,34,51,68,84,101,118,133,147,161,175,188,199,214,226,237,247,258,268,278,290,302,312,322,332,342,353,363,373,381,390,399,417,434,448,461,473,486,499,510,522,533,544,555,565,576,587,598,617,634,651,667,682,696,710,723,734,746,756,765,774,783,792,801,816,831,846,861,873,883,892,901,909,917,925,932,938,943,948,952,965,976,985,993,1001,1009,1017,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1359,-97,-204,23,1195,-185,45,185,763],"tone":0,"grain":2,"sharp":-2},{"n":"Gold 200","g":[18,35,52,69,86,103,120,136,151,166,180,194,206,221,234,246,257,268,279,290,302,316,326,337,348,359,370,381,391,400,410,420,439,456,472,485,498,512,525,538,550,561,573,584,595,606,617,628,647,665,682,698,712,727,740,752,764,775,784,793,802,810,818,827,841,855,869,882,893,902,910,918,925,932,939,945,951,955,959,963,974,983,991,998,1005,1011,1018,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1139,179,-248,31,1168,-166,-343,28,1263],"tone":0,"grain":2,"sharp":0},{"n":"Ultramax 400","g":[16,30,43,55,69,84,100,115,128,142,155,170,182,197,210,222,234,246,259,271,284,299,309,321,332,344,357,369,380,390,401,413,435,455,472,487,501,515,528,542,555,567,580,591,602,613,625,638,659,678,698,717,733,750,763,776,788,799,808,817,826,833,841,850,866,883,904,924,939,950,959,966,972,977,982,985,989,992,994,995,1001,1005,1009,1012,1015,1018,1021,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1433,-298,-95,-28,1339,-281,-160,-155,1310],"tone":0,"grain":4,"sharp":0},{"n":"Kodachrome 64","g":[16,30,43,55,69,84,100,115,128,142,155,170,182,197,210,222,234,246,259,271,284,299,309,321,332,344,357,369,380,390,401,413,435,455,472,487,501,515,528,542,555,567,580,591,602,613,625,638,659,678,698,717,733,750,763,776,788,799,808,817,826,833,841,850,866,883,904,924,939,950,959,966,972,977,982,985,989,992,994,995,1001,1005,1009,1012,1015,1018,1021,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1820,-544,-207,51,1416,-425,90,208,698],"tone":[[0,0],[-3,2],[-7,5],[-9,6],[-2,1]],"grain":2,"sharp":0},{"n":"Ektachrome","g":[16,30,43,55,69,84,100,115,128,142,155,170,182,197,210,222,234,246,259,271,284,299,309,321,332,344,357,369,380,390,401,413,435,455,472,487,501,515,528,542,555,567,580,591,602,613,625,638,659,678,698,717,733,750,763,776,788,799,808,817,826,833,841,850,866,883,904,924,939,950,959,966,972,977,982,985,989,992,994,995,1001,1005,1009,1012,1015,1018,1021,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1617,-796,188,7,1501,-489,117,-52,968],"tone":[[1,-1],[7,-6],[5,-5],[2,-2],[0,0]],"grain":2,"sharp":0},{"n":"Ektar 100","g":[16,30,43,55,69,84,100,115,128,142,155,170,182,197,210,222,234,246,259,271,284,299,309,321,332,344,357,369,380,390,401,413,435,455,472,487,501,515,528,542,555,567,580,591,602,613,625,638,659,678,698,717,733,750,763,776,788,799,808,817,826,833,841,850,866,883,904,924,939,950,959,966,972,977,982,985,989,992,994,995,1001,1005,1009,1012,1015,1018,1021,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1765,-550,-191,-1,1455,-430,130,-262,1156],"tone":0,"grain":2,"sharp":0},{"n":"Velvia 50","g":[13,23,34,44,56,69,83,96,110,124,136,148,159,173,187,200,213,226,239,252,267,283,295,308,319,332,344,357,369,379,392,405,429,451,472,488,503,517,531,546,560,573,586,599,610,622,635,648,671,693,713,733,751,769,785,798,811,822,832,841,850,858,866,876,892,911,932,952,967,978,986,993,998,1003,1006,1009,1012,1013,1014,1015,1018,1020,1021,1022,1022,1022,1023,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1928,-893,-12,-60,1563,-479,231,-316,1109],"tone":[[1,2],[9,12],[7,10],[3,4],[0,0]],"grain":0,"sharp":0},{"n":"Superia 400","g":[18,35,52,69,86,103,120,136,151,166,180,194,206,221,234,246,257,268,279,290,302,316,326,337,348,359,370,381,391,400,410,420,439,456,472,485,498,512,525,538,550,561,573,584,595,606,617,628,647,665,682,698,712,727,740,752,764,775,784,793,802,810,818,827,841,855,869,882,893,902,910,918,925,932,939,945,951,955,959,963,974,983,991,998,1005,1011,1018,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1699,-970,280,-150,1516,-344,192,63,774],"tone":0,"grain":4,"sharp":0},{"n":"Reggie Superia","g":[16,31,47,62,77,93,108,122,136,150,163,175,186,200,212,222,232,243,253,263,274,287,297,307,317,327,338,348,358,366,375,384,403,419,434,447,460,473,486,498,510,521,533,544,555,566,577,588,608,626,643,660,675,690,704,717,729,741,751,761,771,779,789,798,813,829,845,859,871,882,891,900,908,916,924,931,938,943,947,952,965,975,985,993,1001,1009,1017,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1587,-383,-160,13,1328,-308,107,76,817],"tone":0,"grain":8,"sharp":-2},{"n":"Pro 400H","g":[22,42,64,84,104,125,148,169,186,203,216,230,240,253,265,277,289,300,311,322,333,345,353,361,369,377,386,395,403,410,418,426,443,458,472,484,494,505,516,528,539,549,560,570,580,589,598,607,624,639,653,667,679,692,703,714,724,735,744,753,762,770,778,788,804,822,842,862,878,890,901,910,919,926,933,939,945,948,952,956,966,974,983,992,999,1007,1017,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1227,-465,254,-65,1305,-219,-86,508,615],"tone":0,"grain":2,"sharp":0},{"n":"Classic Neg","g":[16,30,43,55,69,84,100,115,128,142,155,170,182,197,210,222,234,246,259,271,284,299,309,321,332,344,357,369,380,390,401,413,435,455,472,487,501,515,528,542,555,567,580,591,602,613,625,638,659,678,698,717,733,750,763,776,788,799,808,817,826,833,841,850,866,883,904,924,939,950,959,966,972,977,982,985,989,992,994,995,1001,1005,1009,1012,1015,1018,1021,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1443,95,-494,74,1209,-256,76,216,726],"tone":0,"grain":2,"sharp":0},{"n":"CineStill 800T","g":[16,31,45,59,74,88,102,114,126,138,150,160,169,181,191,200,208,217,225,233,243,253,261,269,277,286,294,303,311,317,325,333,348,362,375,386,397,409,420,430,441,451,462,472,482,492,502,513,532,549,567,584,599,614,629,643,656,669,680,692,702,712,722,733,751,769,788,806,821,834,846,857,867,878,888,897,906,913,919,925,942,957,970,981,993,1003,1014,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1504,-550,7,-45,1327,-264,-13,260,800],"tone":0,"grain":8,"sharp":-2},{"n":"Vision3 250D","g":[8,16,25,34,45,57,70,82,94,107,119,131,143,158,171,182,194,206,218,229,243,258,270,283,295,308,322,335,348,358,370,383,407,428,448,465,482,500,516,532,548,562,577,591,605,618,632,646,670,692,712,732,749,765,781,794,807,819,829,839,848,856,865,873,887,900,913,925,934,942,949,955,960,966,971,975,980,982,985,988,995,1001,1006,1010,1014,1017,1020,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1204,-46,-170,28,1218,-221,-34,201,850],"tone":0,"grain":8,"sharp":-2},{"n":"Rose Matte","g":[156,176,197,218,239,261,283,302,319,338,355,372,387,407,424,439,454,469,484,499,515,533,546,560,571,584,597,609,618,626,634,643,660,673,685,695,706,717,726,736,745,754,765,773,782,791,800,808,822,832,842,852,859,867,873,877,883,887,891,895,900,903,907,911,919,927,936,944,949,953,956,959,962,964,966,967,969,970,971,972,974,976,978,979,981,983,984,986,986,986,986,986,986,986,986,986],"m":[1146,-117,-5,-116,1227,-86,-99,123,1000],"tone":0,"grain":0,"sharp":-1},{"n":"Coral Haze","g":[207,225,247,269,292,314,336,356,373,390,405,418,429,442,454,464,474,484,494,504,515,528,537,547,555,565,575,585,592,598,605,612,627,638,649,657,667,676,684,692,700,708,717,725,732,740,747,755,771,784,794,804,812,819,826,832,839,845,850,854,858,862,867,871,880,890,899,907,912,917,920,923,925,927,929,930,930,930,930,930,930,930,930,930,930,930,930,930,930,930,930,930,930,930,930,930],"m":[1747,-153,-570,-294,1553,-235,-140,-206,1370],"tone":0,"grain":8,"sharp":-2},{"n":"Nineties","g":[53,56,64,75,89,105,121,135,151,169,184,201,217,238,257,274,291,309,328,346,367,390,407,425,441,460,477,493,507,519,532,546,571,593,612,627,643,659,672,685,698,710,722,732,742,751,762,771,787,801,813,823,832,838,845,851,857,863,868,873,879,885,891,898,909,918,928,933,934,934,935,935,935,936,936,936,937,937,937,937,938,938,938,938,938,938,938,938,938,938,938,938,938,938,938,938],"m":[848,220,-44,62,1101,-139,199,145,681],"tone":0,"grain":4,"sharp":0},{"n":"Cold Static","g":[62,74,89,104,120,136,153,169,185,202,218,234,249,269,287,302,317,333,348,363,380,399,414,428,442,458,473,489,502,514,527,541,565,587,606,623,639,657,672,686,700,712,727,738,749,760,772,783,801,818,832,844,853,861,869,876,883,890,896,902,908,914,921,929,942,955,966,971,974,976,978,980,981,981,981,981,981,981,981,981,981,981,981,981,981,981,981,981,981,981,981,981,981,981,981,981],"m":[826,34,165,179,732,113,152,328,544],"tone":0,"grain":0,"sharp":0},{"n":"Teal Orange","g":[16,30,43,55,69,84,100,115,128,142,155,170,182,197,210,222,234,246,259,271,284,299,309,321,332,344,357,369,380,390,401,413,435,455,472,487,501,515,528,542,555,567,580,591,602,613,625,638,659,678,698,717,733,750,763,776,788,799,808,817,826,833,841,850,866,883,904,924,939,950,959,966,972,977,982,985,989,992,994,995,1001,1005,1009,1012,1015,1018,1021,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1645,-445,-176,-47,1264,-193,-636,1016,644],"tone":0,"grain":2,"sharp":0},{"n":"Bleach Bypass","g":[13,23,34,44,56,69,83,96,110,124,136,148,159,173,187,200,213,226,239,252,267,283,295,308,319,332,344,357,369,379,392,405,429,451,472,488,503,517,531,546,560,573,586,599,610,622,635,648,671,693,713,733,751,769,785,798,811,822,832,841,850,858,866,876,892,911,932,952,967,978,986,993,998,1003,1006,1009,1012,1013,1014,1015,1018,1020,1021,1022,1022,1022,1023,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[900,302,-179,196,1116,-287,201,493,330],"tone":0,"grain":4,"sharp":0},{"n":"Aerochrome","g":[16,30,43,55,69,84,100,115,128,142,155,170,182,197,210,222,234,246,259,271,284,299,309,321,332,344,357,369,380,390,401,413,435,455,472,487,501,515,528,542,555,567,580,591,602,613,625,638,659,678,698,717,733,750,763,776,788,799,808,817,826,833,841,850,866,883,904,924,939,950,959,966,972,977,982,985,989,992,994,995,1001,1005,1009,1012,1015,1018,1021,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[1384,630,-990,1197,-160,-13,-124,998,150],"tone":0,"grain":4,"sharp":0},{"n":"Tri-X 400","g":[13,23,34,44,56,69,83,96,110,124,136,148,159,173,187,200,213,226,239,252,267,283,295,308,319,332,344,357,369,379,392,405,429,451,472,488,503,517,531,546,560,573,586,599,610,622,635,648,671,693,713,733,751,769,785,798,811,822,832,841,850,858,866,876,892,911,932,952,967,978,986,993,998,1003,1006,1009,1012,1013,1014,1015,1018,1020,1021,1022,1022,1022,1023,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[486,586,-48,486,586,-48,486,586,-48],"tone":0,"grain":8,"sharp":0},{"n":"HP5 Plus","g":[18,35,52,69,86,103,120,136,151,166,180,194,206,221,234,246,257,268,279,290,302,316,326,337,348,359,370,381,391,400,410,420,439,456,472,485,498,512,525,538,550,561,573,584,595,606,617,628,647,665,682,698,712,727,740,752,764,775,784,793,802,810,818,827,841,855,869,882,893,902,910,918,925,932,939,945,951,955,959,963,974,983,991,998,1005,1011,1018,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[400,677,-52,400,677,-52,400,677,-52],"tone":0,"grain":4,"sharp":0},{"n":"Acros Red","g":[16,30,43,55,69,84,100,115,128,142,155,170,182,197,210,222,234,246,259,271,284,299,309,321,332,344,357,369,380,390,401,413,435,455,472,487,501,515,528,542,555,567,580,591,602,613,625,638,659,678,698,717,733,750,763,776,788,799,808,817,826,833,841,850,866,883,904,924,939,950,959,966,972,977,982,985,989,992,994,995,1001,1005,1009,1012,1015,1018,1021,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[829,266,-70,829,266,-70,829,266,-70],"tone":0,"grain":2,"sharp":0},{"n":"Ortho","g":[16,30,43,55,69,84,100,115,128,142,155,170,182,197,210,222,234,246,259,271,284,299,309,321,332,344,357,369,380,390,401,413,435,455,472,487,501,515,528,542,555,567,580,591,602,613,625,638,659,678,698,717,733,750,763,776,788,799,808,817,826,833,841,850,866,883,904,924,939,950,959,966,972,977,982,985,989,992,994,995,1001,1005,1009,1012,1015,1018,1021,1023,1023,1023,1023,1023,1023,1023,1023,1023],"m":[-18,821,221,-18,821,221,-18,821,221],"tone":0,"grain":4,"sharp":0}];
+const $=i=>document.getElementById(i),K=[];
+for(let i=1;i<=32;i++)K.push(2*i);for(const[a,b,s]of[[68,128,4],[136,256,8],[272,512,16],[576,1024,64],[1152,1920,128]])for(let k=a;k<=b;k+=s)K.push(k);K.push(2047);
+const at=(g,x)=>{let i=1;if(x>=2047)return g[95];while(i<95&&K[i]<x)i++;return Math.max(0,g[i-1]+(g[i]-g[i-1])*(x-K[i-1])/(K[i]-K[i-1]))};
+const FINE=4,lutOf=g=>Float32Array.from({length:2047*FINE+1},(_,i)=>at(g,i/FINE)*255/1023);
+const STD=LOOKS[0],INV=Float32Array.from({length:256},(_,v)=>{const y=v*1023/255,g=STD.g;let i=1;while(i<95&&g[i]<y)i++;return Math.max(0,K[i-1]+(y-g[i-1])*(K[i]-K[i-1])/((g[i]-g[i-1])||1))});
+const inv3=m=>{const[a,b,c,d,e,f,g,h,i]=m,D=a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g);return[e*i-f*h,c*h-b*i,b*f-c*e,f*g-d*i,a*i-c*g,c*d-a*f,d*h-e*g,b*g-a*h,a*e-b*d].map(v=>v/D)};
+const mul=(a,b)=>[0,1,2].flatMap(r=>[0,1,2].map(c=>a[3*r]*b[c]+a[3*r+1]*b[3+c]+a[3*r+2]*b[6+c])),SI=inv3(STD.m);
+LOOKS.forEach(l=>{l.rel=mul(l.m,SI);l.lut=lutOf(l.g)});
+const GT=[3,7,10,13,15,16,16,16,16,15,14,12,10,7,4,2,0],lerp=(t,v)=>{const i=Math.min(t.length-2,v|0);return t[i]+(t[i+1]-t[i])*(v-i)};
+const on=[1,1,1,1];let exag=1,NOISE;
+function noise(w,h){ // simplified grain: soft random texture, spread 1
+  let s=12345;const n=w*h,a=new Float32Array(n),b=new Float32Array(n);
+  for(let i=0;i<n;i++){s=(Math.imul(s,1664525)+1013904223)|0;const u=(s>>>0)/2**32;s=(Math.imul(s,1664525)+1013904223)|0;a[i]=u+(s>>>0)/2**32-1}
+  let q=0;for(let i=0;i<n;i++){b[i]=4*a[i]+2*(a[(i+1)%n]+a[(i+n-1)%n]+a[(i+w)%n]+a[(i+n-w)%n])+a[(i+w+1)%n]+a[(i+w-1)%n]+a[(i+n-w+1)%n]+a[(i+n-w-1)%n];q+=b[i]*b[i]}
+  q=Math.sqrt(q/n);for(let i=0;i<n;i++)b[i]/=q;return b}
+function develop(src,l,p=on,x=exag,nz){
+  const d=new Uint8ClampedArray(src.length),M=p[0]?l.rel:STD.rel,L=p[1]?l.lut:STD.lut,t=p[2]&&l.tone,g=p[3]&&nz?l.grain*12/15/16:0,c=v=>v<0?0:v>2047?2047*FINE:v*FINE+.5|0;
+  for(let i=0;i<src.length;i+=4){const a=INV[src[i]],b=INV[src[i+1]],e=INV[src[i+2]];
+    let R=L[c(M[0]*a+M[1]*b+M[2]*e)],G=L[c(M[3]*a+M[4]*b+M[5]*e)],B=L[c(M[6]*a+M[7]*b+M[8]*e)];
+    if(t||g){const Y=.299*R+.587*G+.114*B;
+      if(t){const u=(B-Y)*.564,v=(R-Y)*.713,f=.28*x*2**(-Math.max(Math.abs(u),Math.abs(v))/32),cb=f*lerp(t.map(z=>z[0]),Y/64),cr=f*lerp(t.map(z=>z[1]),Y/64);R+=1.402*cr;G-=.344*cb+.714*cr;B+=1.772*cb}
+      if(g){const z=nz[i>>2]*g*lerp(GT,Y/16);R+=z;G+=z;B+=z}}
+    d[i]=R;d[i+1]=G;d[i+2]=B;d[i+3]=255}
+  return d}
+
+const cv=$('cv'),cx=cv.getContext('2d');let SRC,OUT,CUR=0;const boxes=[1,2,3,17,19,0];
+function drawScene(c){const w=720,h=450;let g=c.createLinearGradient(0,0,0,260);g.addColorStop(0,'#4d86c2');g.addColorStop(1,'#d9e4e6');c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.fillStyle='#f6f3ea';for(const[x,y,r]of[[130,80,24],[160,68,32],[198,80,26],[520,112,18],[546,103,25],[575,113,18]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+  const hill=(col,y,a,f,o)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x+=6)c.lineTo(x,y-a*Math.sin(x*f+o)-a*.4*Math.sin(x*f*2.3+o));c.lineTo(w,h);c.fill()};
+  hill('#8fa3b4',210,34,.011,.6);hill('#5d7d62',255,22,.013,2.2);
+  g=c.createLinearGradient(0,270,0,400);g.addColorStop(0,'#a9a452');g.addColorStop(1,'#5b7a35');hill(g,296,9,.009,4);
+  c.fillStyle='#a5342b';c.fillRect(452,212,120,84);c.fillStyle='#7d251f';c.fillRect(572,212,46,84);c.fillStyle='#4a4d52';c.beginPath();c.moveTo(440,214);c.lineTo(474,172);c.lineTo(596,172);c.lineTo(628,214);c.fill();c.fillStyle='#e9e2d2';c.fillRect(492,246,36,50);c.fillStyle='#2b2320';c.fillRect(498,252,24,44);
+  for(const[x,y,r]of[[70,240,42],[104,256,34],[40,262,32]]){c.fillStyle='#34552c';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle='#577a38';c.beginPath();c.arc(x-9,y-10,r*.6,0,7);c.fill()}c.fillStyle='#4a3626';c.fillRect(66,280,11,44);
+  // a person
+  c.fillStyle='#e0b33a';c.beginPath();c.moveTo(232,400);c.quadraticCurveTo(236,292,290,288);c.quadraticCurveTo(346,292,350,400);c.fill();c.fillStyle='#c28e70';c.fillRect(278,262,24,34);c.fillStyle='#d9a585';c.beginPath();c.ellipse(290,240,27,34,0,0,7);c.fill();c.fillStyle='#3a261c';c.beginPath();c.ellipse(290,221,31,23,0,Math.PI,0);c.fill();c.fillRect(259,220,9,34);c.fillRect(312,220,9,34);
+  // grey steps and colour patches
+  for(let i=0;i<12;i++){const v=Math.round(i*255/11);c.fillStyle=`rgb(${v},${v},${v})`;c.fillRect(i*30,400,30,50)}
+  ['#735244','#c29682','#627a9d','#576c43','#a33530','#d8a02c','#3a4a96','#469449','#b95695','#2f86a3','#d77d2d','#8f94a0'].forEach((k,i)=>{c.fillStyle=k;c.fillRect(360+i*30,400,30,50)})}
+function sample(){cv.width=720;cv.height=450;drawScene(cx);take()}
+function take(){SRC=cx.getImageData(0,0,cv.width,cv.height);NOISE=noise(cv.width,cv.height);render()}
+const look=()=>LOOKS[boxes[CUR]];
+function render(){OUT=new ImageData(develop(SRC.data,look(),on,exag,NOISE),cv.width,cv.height);paint();peek();const s=document.createElement('canvas');s.width=cv.width;s.height=cv.height;s.getContext('2d').putImageData(OUT,0,0);$('pv').height=360*cv.height/cv.width;$('pv').getContext('2d').drawImage(s,0,0,360,$('pv').height);$('view').style.maxWidth=cv.height>cv.width?Math.round(600*cv.width/cv.height)+'px':''}
+function peek(){const k=$('pk').getContext('2d'),own=!$('scene').hidden,w=cv.width,h=cv.height,x=own?Math.max(0,(w-320)/2|0):220,y=own?Math.max(0,(h-300)/2|0):150;k.clearRect(0,0,320,300);k.putImageData(OUT,-x,-y);$('ptag').textContent=$('tag').textContent}
+function paint(){const x=Math.round($('split').value/100*cv.width);cx.putImageData(OUT,0,0);if(x)cx.putImageData(SRC,0,0,0,0,x,cv.height);$('bar').style.left=$('split').value+'%'}
+$('split').oninput=paint;let drag=0;const mv=e=>{const r=cv.getBoundingClientRect();$('split').value=100*(e.clientX-r.left)/r.width;paint()};
+$('view').onpointerdown=e=>{drag=1;$('view').setPointerCapture(e.pointerId);mv(e)};$('view').onpointermove=e=>{if(drag)mv(e)};$('view').onpointerup=$('view').onpointercancel=()=>drag=0;
+$('pick').onclick=()=>$('file').click();$('scene').onclick=()=>{$('scene').hidden=true;$('file').value='';sample()};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await createImageBitmap(f),k=Math.min(1,720/b.width,720/b.height);cv.width=Math.max(1,b.width*k|0);cv.height=Math.max(1,b.height*k|0);cx.drawImage(b,0,0,cv.width,cv.height);$('scene').hidden=false;$('pick').textContent='Use your own photo';take()}catch{$('pick').textContent='Could not read that file. Try a JPEG'}};
+
+// boxes, with small swatches made by each look
+const SW=new Uint8ClampedArray([98,122,157,255,217,165,133,255,87,108,67,255,163,53,48,255,216,160,44,255,128,128,128,255]);
+function drawBoxes(){$('boxes').innerHTML=boxes.map((k,i)=>{const s=develop(SW,LOOKS[k],[1,1,1,0],1);return`<div class="box ${i==CUR?'on':''}" data-i="${i}"><button class="n" aria-pressed="${i==CUR}" aria-label="Pick box ${i+1}" style="background:none;color:inherit">${i+1}</button><select aria-label="Look in box ${i+1}">${LOOKS.map((l,j)=>`<option value="${j}" ${j==k?'selected':''}>${j?l.n:"Sony's own"}</option>`).join('')}</select><div class="sw">${[0,4,8,12,16,20].map(o=>`<i style="background:rgb(${s[o]},${s[o+1]},${s[o+2]})"></i>`).join('')}</div></div>`}).join('')}
+$('boxes').onclick=e=>{const b=e.target.closest('.box');if(!b||e.target.tagName=='SELECT')return;CUR=+b.dataset.i;const f=e.target.tagName=='BUTTON';all();if(f)$('boxes').children[CUR].querySelector('button').focus()};
+$('boxes').onchange=e=>{const i=+e.target.closest('.box').dataset.i;boxes[i]=+e.target.value;CUR=i;all();$('boxes').children[i].querySelector('select').focus()};
+
+const sgn=v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v);
+function parts(){const l=look(),std=boxes[CUR]==0;$('tag').textContent=std?"Sony's own":l.n;
+  $('mx').innerHTML=`<table class="mx"><tr><th></th><th>red in</th><th>green in</th><th>blue in</th></tr>${['red','green','blue'].map((n,r)=>`<tr><th>${n} out</th>${[0,1,2].map(c=>`<td>${(l.m[3*r+c]/1024).toFixed(2).replace('-','\u2212')}</td>`).join('')}</tr>`).join('')}</table>`;
+  const bw=l.m.slice(0,3).join()==l.m.slice(3,6).join()&&l.m.slice(0,3).join()==l.m.slice(6).join();
+  $('mxn').textContent=std?"Sony's Standard matrix, which mixes the sensor's red, green and blue.":bw?'All three rows are the same, so red, green and blue come out equal: black and white.':'Mixes the sensor\u2019s red, green and blue. Each row adds up to about 1, unless the look is meant to be warm or cool.';
+  // curve on a scale of stops
+  const X=x=>40+Math.log2(x/2)/Math.log2(2047/2)*420,Y=y=>210-y/1023*195,path=g=>g.map((y,i)=>(i?'L':'M')+X(K[i]).toFixed(1)+' '+Y(y).toFixed(1)).join(''),same=l.g.join()==STD.g.join();
+  $('curve').innerHTML=`<svg viewBox="0 0 470 246" role="img" aria-label="Tone curve of the look against Standard"><g stroke="var(--line)">${[0,341,682,1023].map(y=>`<path d="M40 ${Y(y)}H460"/>`).join('')}</g><text x="34" y="${Y(1023)+4}" text-anchor="end">white</text><text x="34" y="${Y(0)+4}" text-anchor="end">black</text><text x="40" y="232">dark scene parts</text><text x="460" y="232" text-anchor="end">bright scene parts</text><path d="${path(l.g)}" fill="none" stroke="var(--hot)" stroke-width="2.5"/><path d="${path(STD.g)}" fill="none" stroke="var(--off)" stroke-width="2" stroke-dasharray="5 5"/><g id="cur" visibility="hidden"><path stroke="var(--ink)" d="M0 15V210"/><circle r="4.5" fill="var(--hot)" stroke="var(--card)" stroke-width="2"/></g><g transform="translate(52 24)"><path d="M0 0H22" stroke="var(--hot)" stroke-width="2.5"/><text x="28" y="4">${std?"Sony's own":l.n}</text><path d="M0 18H22" stroke="var(--off)" stroke-width="2" stroke-dasharray="5 5"/><text x="28" y="22">Standard</text></g></svg>`;
+  const rest=std||same?'This is Standard\u2019s own curve.':'Point at the curve to read it.';$('ctip').textContent=rest;const sv=$('curve').firstChild;
+  sv.onpointermove=sv.onpointerdown=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*470;let i=0;for(let j=1;j<96;j++)if(Math.abs(X(K[j])-x)<Math.abs(X(K[i])-x))i=j;const c=$('cur');c.setAttribute('visibility','visible');c.children[0].setAttribute('transform',`translate(${X(K[i])} 0)`);c.children[1].setAttribute('transform',`translate(${X(K[i])} ${Y(l.g[i])})`);$('ctip').textContent=`${Math.log2(2047/K[i]).toFixed(1)} stops below the brightest: ${Math.round(l.g[i]/1023*255)} of 255, Standard ${Math.round(STD.g[i]/1023*255)}`};
+  sv.onpointerleave=e=>{if(e.pointerType=='touch')return;$('cur').setAttribute('visibility','hidden');$('ctip').textContent=rest};
+  const t=l.tone;$('exl').hidden=!t;$('ton').innerHTML=t?`<div class="greys">${t.map(([b,r],i)=>{const y=[14,64,128,192,245][i],f=.28*exag;return`<div><i style="background:rgb(${y+1.402*r*f},${y-(.344*b+.714*r)*f},${y+1.772*b*f})"></i>blue ${sgn(b)}<br>red ${sgn(r)}</div>`}).join('')}</div>`:'';
+  $('tonn').textContent=t?'Steps for five greys, dark to bright. One step is about 0.28 of 255 levels, so the real tint is slight. For stronger colours the steps are made smaller, because the camera shows them more there.':(std?'None.':l.n+' has none.')+' Only Kodachrome 64, Ektachrome and Velvia 50 tint their dark and bright tones differently.';
+  const lv=l.grain,name={0:'no grain',2:'light grain',4:'medium grain',8:'strong grain'}[lv];
+  $('gr').innerHTML=lv?`<svg viewBox="0 0 470 128" role="img" aria-label="Grain strength by brightness">${GT.map((v,i)=>{const h=v*lv/128*92;return h?`<rect x="${8+i*27}" y="${100-h}" width="23" height="${h}" rx="2" fill="var(--hot)"/>`:''}).join('')}<path d="M8 100.5H462" stroke="var(--line)"/><text x="8" y="120">in black</text><text x="235" y="120" text-anchor="middle">in middle greys</text><text x="462" y="120" text-anchor="end">in white</text></svg>`:'';
+  $('grn').textContent=(std?'Sony\u2019s own':l.n)+': '+name+(lv?'. Added to brightness only, most in the darker middle tones and none in white. Shown as when a photo is viewed at full size, with a simplified texture.':'.');
+  $('shp').textContent=std?'sharpness, but only if it has a look':'sharpness '+sgn(l.sharp);
+  on.forEach((v,i)=>$('p'+i).classList.toggle('dim',!v))}
+document.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{on[c.dataset.p]=+c.checked;parts();render()});
+$('exag').onchange=e=>{exag=e.target.checked?6:1;parts();render()};
+function all(){drawBoxes();parts();render();show();power()}
+
+// stepper
+const GR=[['The app','Only needed to install, or to develop a RAW',[['app','Film Boxes app']]],['Menu program','Runs all the time the camera is on',[['hook','Hook on \u201cset style\u201d'],['data','Six looks and names'],['watch','Watcher'],['save','Grain hook']]],['Camera core','Sony\u2019s own code',[['wr','Two colour writers'],['tone','Toning code']]],['Picture and card','',[['isp','Picture processor'],['card','Memory card']]]];
+const EMPTY={app:'closed',hook:'not there',data:'not there',watch:'not there',save:'not there',wr:'working for Sony',tone:'Sony\u2019s, untouched',isp:'Standard\u2019s colours',card:'your photos'};
+const IN={...EMPTY,hook:'waiting for a pick',data:'in place',watch:'not started yet',save:'waiting for a photo',tone:'ready if a look needs it'};
+const bi=()=>boxes[CUR]?CUR:Math.max(0,boxes.findIndex(k=>k)),sl=()=>LOOKS[boxes[bi()]||1],nm=()=>sl().n,bx=()=>bi()+1,tl=()=>sl().tone;
+const ON=()=>({...IN,watch:'checks twice a second',wr:'blocked',tone:tl()?'adding '+nm()+'\u2019s tint':'no tint asked for',isp:nm()+'\u2019s matrix and curve'});
+const SC=[
+['Install',()=>EMPTY,()=>[
+ ['The app checks first','A small tool in the app compares the camera\u2019s memory with what firmware 3.20 should have there. If one byte is not as expected, it writes nothing.',{app:'comparing memory'}],
+ ['It fills spare memory','The six chosen looks, their names, the hook and the watcher go into unused bytes of programs that are already loaded. The toning code goes in only if a chosen look needs it.',{app:'writing',data:'six boxes filled',hook:'written, not connected',watch:'written, not started',tone:'ready if a look needs it'}],
+ ['One address connects it','The menu has a table of its functions. The address of \u201cset style\u201d is changed last, and now leads to the hook. If a write fails, the tool puts everything back, or tells you to take the battery out.',{hook:'connected',app:'writing'}],
+ ['Boxes and grain','The app sets each box with a look to Standard, contrast 0, saturation 0 and the look\u2019s sharpness. The grain gets its own hook, where photos are handed to the card.',{app:'setting the boxes',save:'waiting for a photo'}],
+ ['Ready, but no look is on yet','You can close the app. The first look comes on when you pick its box in Creative Style.',{app:'closed',hook:'waiting for a pick'}]]],
+['Pick a box',()=>IN,()=>[
+ [`You pick box ${bx()} in Creative Style`,'The menu calls \u201cset style\u201d, as always. The address in its table now leads to the hook, which sees that this box has a look. The rear dial takes the same way.',{hook:`box ${bx()}: ${nm()}`}],
+ ['Names, toning, watcher','It refreshes the film names in the menu and says which toning the look needs, if any. The first pick also starts the watcher.',{data:'names refreshed',watch:'started',tone:tl()?'set to '+nm():'none needed'}],
+ ['Sony\u2019s colour writers are blocked','Two functions normally load a style\u2019s curve and matrix. The first instruction of each is changed to \u201creturn\u201d, so they do nothing.',{wr:'blocked'}],
+ ['The look goes in','The hook writes nine matrix numbers and 96 curve points straight into the picture processor. Live view changes too.',{isp:nm()+'\u2019s matrix and curve'}],
+ ['Sony\u2019s own function runs','It does everything else a style change needs. When it tries to load Standard\u2019s colours, the blocked writers return at once.',{hook:'running Sony\u2019s function',wr:'called, do nothing'}],
+ ['The look is written once more','One of Sony\u2019s writes could have been under way already. Writing twice makes sure the look wins.',{hook:'waiting for a pick',wr:'blocked',isp:nm()+', written again',watch:'checks twice a second'}]]],
+['Back to Standard',ON,()=>[
+ ['You pick a style without a look','The hook is called again. It sees that a look is on and that the new style has none.',{hook:'no look wanted'}],
+ ['Toning off','Sony\u2019s own instruction goes back, so its colour table is built without a tint.',{tone:'ready if a look needs it'}],
+ ['The writers work again','The two changed instructions are put back.',{wr:'working for Sony'}],
+ ['Standard goes in','The hook writes Standard\u2019s curve and matrix.',{isp:'Standard\u2019s colours'}],
+ ['Sony takes over','Sony\u2019s function runs and loads the colours of the style you chose. The watcher keeps running and leaves the picture alone.',{hook:'waiting for a pick',isp:'the style you chose',watch:'nothing to do'}]]],
+['Take a photo',ON,()=>{const g=sl().grain;return[
+ ['The picture processor makes the JPEG','The look\u2019s matrix, curve and toning are already part of it. Up to here no extra work is done.',{isp:'developing with '+nm()}],
+ ['The photo passes the grain hook','Before the menu program hands the photo to the card, the hook is called.',{save:'has the photo'}],
+ ['Which look was it?','You may have picked another box by now. So the hook reads the colour matrix noted inside the photo: every look has its own.',{save:'found: '+nm()}],
+ g?['Grain is added','Four threads add a ready-made grain texture to the brightness parts of the JPEG, without unpacking it to pixels. Colour parts are copied as they are.',{save:'adding '+({2:'light',4:'medium',8:'strong'})[g]+' grain'}]:['No grain for this look',nm()+' has none, so Sony\u2019s own photo goes on unchanged.',{save:'passes it on'}],
+ [g?'Sony saves the new version':'Sony saves the photo',g?'The hook gives Sony a copy of the photo\u2019s record that points to the version with grain. If anything was not as expected, Sony\u2019s own photo is saved instead.':'Nothing else is changed.',{save:'waiting for a photo',card:g?'new photo, with grain':'new photo',isp:nm()+'\u2019s matrix and curve'}]]}],
+['Develop a RAW',()=>({...ON(),app:'open',card:'your photos and RAWs'}),()=>[
+ ['The app borrows the picture processor','You choose a RAW and any of the 25 looks. The watcher is told that no look is on, so it does not interfere, and the chosen look goes in.',{app:'developing',watch:'told to wait',isp:'the look for the RAW'}],
+ ['Sony\u2019s player develops it','The player uses whatever matrix and curve are in the picture processor. For a RAW & JPEG shot, one byte in the player is changed so that it takes the RAW and not the JPEG.',{app:'waiting for the picture',card:'RAW is read'}],
+ ['Everything goes back','As soon as the app has its picture, the player, the look that was on and the watcher are put back. This also happens by itself after 60 seconds.',{app:'showing the picture',watch:'checks twice a second',isp:nm()+'\u2019s matrix and curve'}],
+ ['You save it, or not','Save as JPEG writes a new file with the next free number. The RAW is not changed. An upright photo is marked upright.',{app:'saving',card:'new JPEG'}]]]];
+let sc=1,si=0;
+$('tabs').innerHTML=SC.map((s,i)=>`<button data-i="${i}">${s[0]}</button>`).join('');
+$('nodes').innerHTML=GR.map(g=>`<div class="group"><b>${g[0]}</b><small>${g[1]}</small>${g[2].map(n=>`<div class="node" id="n-${n[0]}"><b>${n[1]}</b><span></span></div>`).join('')}</div>`).join('');
+function show(){const s=SC[sc],st=s[2](),v=Object.assign({},s[1](),...st.slice(0,si+1).map(x=>x[2]));$('st').textContent=st[si][0];$('sd').textContent=st[si][1];$('cnt').textContent=`Step ${si+1} of ${st.length}`;
+  for(const k in v){const n=$('n-'+k);n.lastChild.textContent=v[k];n.classList.toggle('hit',k in st[si][2])}
+  [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==sc));$('prev').disabled=!si;$('next').disabled=si==st.length-1}
+$('tabs').onclick=e=>{if(e.target.dataset.i){sc=+e.target.dataset.i;si=0;show()}};$('prev').onclick=()=>{si--;show()};$('next').onclick=()=>{si++;show()};
+
+// off and on: off at 1 s, back at 3 s, all modules on at 4 s; rounds at .3 and .8; the third good round repairs
+let tm;function power(){const t=+$('time').value,w=$('wd').checked,has=boxes[CUR]>0,l=has?look().n:'Standard',off=t>=1&&t<3,lost=t>=1,fixed=w&&t>=5.3;
+  $('f0').textContent=t<1?'on':t<3?'off':t<4?'coming on':'on, all modules running';
+  $('f1').textContent=!lost?l+'\u2019s matrix and curve':!has?(off?'off':'Standard, loaded by the camera'):fixed?l+' again':off?'off, look forgotten':'start-up values, no look';
+  $('f2').textContent=!w?'not there':!has?'no look on, nothing to do':t<1?'look is there':t<4?'waiting, keeps its hands off':t<4.3?'sees all modules on':t<5.3?'letting the camera settle':t<5.8?'look missing: writes it':'look is there';
+  $('pv').style.filter=off?'brightness(0)':has&&lost&&!fixed?`brightness(${(57/143).toFixed(2)})`:'none'}
+$('time').oninput=()=>{clearInterval(tm);power()};$('wd').onchange=power;
+$('play').onclick=()=>{clearInterval(tm);$('time').value=0;power();tm=setInterval(()=>{$('time').value=+$('time').value+.05;power();if(+$('time').value>=7)clearInterval(tm)},50)};
+sample();all();
+</script>
+</body>
+</html>
