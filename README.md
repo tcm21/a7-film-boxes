@@ -10,7 +10,7 @@ The app can also **develop a RAW** already on the card with any of the looks, an
 
 *The 25 looks on a drawn scene, worked out on a PC from the real look tables, without grain and split toning. These are not photos from the camera.*
 
-**Want to try the looks first?** Download [how-it-works.html](how-it-works.html) and open it in a browser. GitHub shows only its source.
+**Want to try the looks first?** Open the [interactive page](https://tcm21.github.io/a7-film-boxes/how-it-works.html) in your browser. Nothing to install.
 
 **On this page:** [Before you start](#before-you-start) · [Set it up](#set-it-up) · [Take photos](#take-photos) · [Develop a RAW](#develop-a-raw) · [Film grain](#film-grain) ·
 [Problems](#problems) · [Remove it](#remove-it) · [Film Boxes or Recipe Lab?](#film-boxes-or-recipe-lab)

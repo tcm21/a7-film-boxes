@@ -7,7 +7,7 @@ How it works inside, and what is not known. To build and use it, see the [README
 
 ## How it works
 
-For a picture of it, open [how-it-works.html](how-it-works.html) in a browser.
+For a picture of it, open the [interactive page](https://tcm21.github.io/a7-film-boxes/how-it-works.html) (`how-it-works.html` here).
 
 `native/hook.S` (316 of 320 bytes) replaces one address in the menu's function table, the one the Style Log used. When a box with a look
 is picked it holds the camera core's two colour writers, writes the look's curve and matrix, lets Sony's function run, and writes
