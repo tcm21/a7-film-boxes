@@ -15,7 +15,6 @@ final class TextEn {
         { "kept_1", "1 change kept, not installed yet." }, { "kept_n", "{0} changes kept, not installed yet." },
         { "checking", "Checking..." }, { "removing", "Removing. Do not switch off..." }, { "removed", "Looks removed." },
         { "done", "Installed. Now pick your box once in Creative Style." },
-        { "remind", "Now pick your box once in Creative Style. Until then your photos have no look." },
         { "no_live", "No live picture. The menus work all the same." },
         { "no_report", "The report was not saved to the card." },
         { "ok", "Centre: OK" },

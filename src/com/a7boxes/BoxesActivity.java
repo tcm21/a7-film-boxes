@@ -56,7 +56,7 @@ public class BoxesActivity extends Activity implements LiveView.Said, Preview.To
     private String[] inUse, base;             /* the style in use, read before the camera is opened, or null if it is Standard; the one to go back to after the preview, or null */
     private boolean lookOn = true;            /* a box's look is on, or that is not known: then the style is left alone */
     private boolean stale;                    /* the app was away: what is known of the camera may be old */
-    private boolean remind, leaving;          /* installed, and no box picked since; the reminder of that is shown, then the app closes */
+    private boolean remind;                   /* installed, and no box picked since: the start page says so */
     private long lastKey = SystemClock.elapsedRealtime();
     private String android = "", menu;         /* the language as the camera tells its apps, and as the tool found it, or null */
     private int first;                        /* the one the app started in */
@@ -82,7 +82,7 @@ public class BoxesActivity extends Activity implements LiveView.Said, Preview.To
 
     /**
      * The camera's own power save. An app has to say that it may come, as Sony's apps do on each of their screens. It made no
-     * difference: the camera stays awake after any app, also Sony's Application List (see README.md, Power save). Not while the camera is being changed or a photo is developed.
+     * difference: the camera stays awake after any app, also Sony's Application List (see DEVELOPERS.md, Power save). Not while the camera is being changed or a photo is developed.
      */
     void sleep(boolean may) {
         try { Intent i = new Intent("com.android.server.DAConnectionManagerService.apo"); i.putExtra("apo_info", may ? "APO/NORMAL" : "APO/NO"); sendBroadcast(i); }
@@ -228,13 +228,7 @@ public class BoxesActivity extends Activity implements LiveView.Said, Preview.To
     private static int step(int at, int d, int n, boolean round) { int k = at + d; return k >= 0 && k < n ? k : round ? (k + n) % n : at; }
 
     /** the panel has been read */
-    private void seen() { v.alert = null; v.invalidate(); if (leaving) finish(); }
-
-    /** after installing no look is on until a box is picked, and that is easily forgotten */
-    private void quit() {
-        if (!remind) { finish(); return; }
-        remind = false; leaving = true; v.alert = Lang.t("remind"); v.invalidate();
-    }
+    private void seen() { v.alert = null; v.invalidate(); }
 
     /** one level back; leave: MENU, which also closes a page */
     private void back(boolean leave) {
@@ -244,7 +238,7 @@ public class BoxesActivity extends Activity implements LiveView.Said, Preview.To
         else if (!leave) return;
         else if (choosing) { keep(); choosing = false; v.news = changes() == 0 ? remind ? Lang.t("done") : state() : none() ? Lang.t("kept_none") : many("kept", changes()); paint();
             stop(new Runnable() { public void run() {} }); }
-        else { quit(); return; }
+        else { finish(); return; }
         v.invalidate();
     }
 
@@ -262,7 +256,7 @@ public class BoxesActivity extends Activity implements LiveView.Said, Preview.To
         else if (sel == GRAIN) grain();
         else if (sel == CHECK) start("status show");
         else if (sel == REMOVE) start("remove");
-        else quit();
+        else finish();
     }
 
     /** centre in the list of looks: that box gets the look */
@@ -346,6 +340,7 @@ public class BoxesActivity extends Activity implements LiveView.Said, Preview.To
         if (other && act.length() == 0) act.append(Lang.t("other_version")).append('\n');
         if (bad != null) { v.alert = report = bad.toString(); }
         else if (act.length() > 0) v.alert = act.toString() + where;
+        if (put && ok && act.length() == 0) choosing = false;      /* all went well: back to the start page. Otherwise Install stays at hand */
         if (put && ok) remind = true; else if (remove && ok || lookOn) remind = false;
         v.news = put && ok ? Lang.t("done") : remove && ok ? Lang.t("removed") : state();
         if (lost && v.alert == null) more("no_report");

@@ -1,6 +1,6 @@
 # Rules for coding agents
 
-A7 Film Boxes: film looks in the Style Boxes of a Sony ILCE-7 on firmware 3.20. Read `README.md` first: how it works and what is not known.
+A7 Film Boxes: film looks in the Style Boxes of a Sony ILCE-7 on firmware 3.20. Read `README.md` first (how it is used), then `DEVELOPERS.md` (how it works and what is not known).
 Paths here are from the root of this repository.
 
 ## Build and test

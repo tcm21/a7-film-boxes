@@ -16,7 +16,6 @@ final class TextVi {
         { "kept_1", "Đã giữ 1 thay đổi, chưa cài đặt." }, { "kept_n", "Đã giữ {0} thay đổi, chưa cài đặt." },
         { "checking", "Đang kiểm tra..." }, { "removing", "Đang gỡ màu phim. Đừng tắt máy..." }, { "removed", "Đã gỡ màu phim." },
         { "done", "Đã cài xong. Bây giờ hãy chọn hộp của bạn một lần trong Kiểu sáng tạo." },
-        { "remind", "Hãy chọn hộp của bạn một lần trong Kiểu sáng tạo. Nếu chưa chọn, ảnh chụp sẽ không có màu phim." },
         { "no_live", "Không có hình trực tiếp. Menu vẫn dùng được." },
         { "no_report", "Không lưu được báo cáo vào thẻ nhớ." },
         { "ok", "Nút giữa: OK" },
